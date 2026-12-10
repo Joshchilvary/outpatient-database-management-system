@@ -1,0 +1,186 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow"><span class="dot"></span> Today's workspace</span>
+    <h1>Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+    <p>
+      Here is the current outpatient activity across patients, doctors and appointments.
+    </p>
+  </div>
+  <div class="page-actions">
+    {% if can_manage_patients %}
+      <a class="btn btn-brand" href="{% url 'patients:register_patient' %}">
+        <i class="bi bi-person-plus"></i> Register patient
+      </a>
+    {% endif %}
+    <a class="btn btn-soft" href="{% url 'appointments:schedule_appointment' %}">
+      <i class="bi bi-calendar2-plus"></i> Schedule appointment
+    </a>
+  </div>
+</section>
+
+<div class="row g-3 g-xl-4">
+  <div class="col-md-4">
+    <article class="stat-card">
+      <span class="stat-icon"><i class="bi bi-people"></i></span>
+      <p class="stat-label">Patients</p>
+      <p class="stat-value">{{ patient_count }}</p>
+      <div class="stat-meta">
+        <i class="bi bi-person-vcard"></i> Registered patient profiles
+      </div>
+      {% if can_manage_patients %}
+        <a class="stat-link" href="{% url 'patients:patient_list' %}">
+          Open patient directory <i class="bi bi-arrow-right"></i>
+        </a>
+      {% endif %}
+    </article>
+  </div>
+
+  <div class="col-md-4">
+    <article class="stat-card">
+      <span class="stat-icon"><i class="bi bi-person-badge"></i></span>
+      <p class="stat-label">Doctors</p>
+      <p class="stat-value">{{ doctor_count }}</p>
+      <div class="stat-meta">
+        <i class="bi bi-check2-circle"></i> {{ available_doctors }} currently available
+      </div>
+      <a class="stat-link" href="{% url 'doctors:doctor_list' %}">
+        Review doctor coverage <i class="bi bi-arrow-right"></i>
+      </a>
+    </article>
+  </div>
+
+  <div class="col-md-4">
+    <article class="stat-card">
+      <span class="stat-icon"><i class="bi bi-calendar2-week"></i></span>
+      <p class="stat-label">Appointments</p>
+      <p class="stat-value">{{ total_appointments }}</p>
+      <div class="status-breakdown">
+        <span class="status-pill status-scheduled"><span class="dot"></span>{{ scheduled_count }} scheduled</span>
+        <span class="status-pill status-completed"><span class="dot"></span>{{ completed_count }} completed</span>
+        <span class="status-pill status-cancelled"><span class="dot"></span>{{ cancelled_count }} cancelled</span>
+      </div>
+      <a class="stat-link" href="{% url 'appointments:appointment_list' %}">
+        View appointment activity <i class="bi bi-arrow-right"></i>
+      </a>
+    </article>
+  </div>
+</div>
+
+<div class="row g-3 g-xl-4 mt-1">
+  <div class="col-xl-8">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h2>Upcoming appointments</h2>
+          <p>Scheduled visits from today onward.</p>
+        </div>
+        <a class="btn btn-soft btn-sm" href="{% url 'appointments:appointment_list' %}">
+          View all <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      {% if upcoming_appointments %}
+        <div class="appointment-list">
+          {% for app in upcoming_appointments %}
+            <div class="appointment-row">
+              <span class="avatar">
+                {{ app.patient.first_name|slice:":1"|upper }}{{ app.patient.last_name|slice:":1"|upper }}
+              </span>
+              <div class="identity-copy">
+                <strong>{{ app.patient.first_name }} {{ app.patient.last_name }}</strong>
+                <small>
+                  {% if app.doctor %}
+                    {{ app.doctor }}
+                  {% else %}
+                    Doctor not assigned
+                  {% endif %}
+                </small>
+              </div>
+              <span class="status-pill status-scheduled"><span class="dot"></span>Scheduled</span>
+              <div class="appointment-when">
+                <span class="date">{{ app.appointment_date|date:"M j, Y" }}</span>
+                <span class="time">{{ app.appointment_time|time:"g:i A" }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-state-icon"><i class="bi bi-calendar2-check"></i></span>
+          <h3>No upcoming appointments</h3>
+          <p>Scheduled visits for today and future dates will appear here.</p>
+          <a class="btn btn-brand btn-sm" href="{% url 'appointments:schedule_appointment' %}">
+            <i class="bi bi-calendar2-plus"></i> Schedule an appointment
+          </a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-xl-4">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h2>Quick actions</h2>
+          <p>Common workspace tasks.</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="quick-list">
+          {% if can_manage_patients %}
+            <a class="action-tile" href="{% url 'patients:register_patient' %}">
+              <span class="action-icon"><i class="bi bi-person-plus"></i></span>
+              <span>
+                <strong>Register a patient</strong>
+                <small>Create a new patient record</small>
+              </span>
+            </a>
+            <a class="action-tile" href="{% url 'patients:patient_list' %}">
+              <span class="action-icon"><i class="bi bi-people"></i></span>
+              <span>
+                <strong>Patient directory</strong>
+                <small>Review and update patient details</small>
+              </span>
+            </a>
+          {% endif %}
+          {% if can_add_doctors %}
+            <a class="action-tile" href="{% url 'doctors:add_doctor' %}">
+              <span class="action-icon"><i class="bi bi-person-badge"></i></span>
+              <span>
+                <strong>Add a doctor</strong>
+                <small>Register a new specialist profile</small>
+              </span>
+            </a>
+          {% endif %}
+          <a class="action-tile" href="{% url 'doctors:doctor_list' %}">
+            <span class="action-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+            <span>
+              <strong>Doctor coverage</strong>
+              <small>Check specialties and availability</small>
+            </span>
+          </a>
+          <a class="action-tile" href="{% url 'appointments:schedule_appointment' %}">
+            <span class="action-icon"><i class="bi bi-calendar2-plus"></i></span>
+            <span>
+              <strong>Schedule a visit</strong>
+              <small>Book a patient appointment</small>
+            </span>
+          </a>
+          <a class="action-tile" href="{% url 'appointments:appointment_list' %}">
+            <span class="action-icon"><i class="bi bi-calendar2-week"></i></span>
+            <span>
+              <strong>Appointment activity</strong>
+              <small>Track scheduled and completed visits</small>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

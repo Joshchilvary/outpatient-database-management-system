@@ -1,0 +1,186 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Schedule appointment{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow"><span class="dot"></span> Visit scheduling</span>
+    <h1>Schedule an appointment</h1>
+    <p>Assign a patient and an available doctor to a date, time and visit reason.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-soft" href="{% url 'appointments:appointment_list' %}">
+      <i class="bi bi-arrow-left"></i> Back to appointments
+    </a>
+  </div>
+</section>
+
+<div class="row g-3 g-xl-4">
+  <div class="col-xl-8">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Appointment details</h2>
+          <p>Fields marked with an asterisk are required.</p>
+        </div>
+        <span class="specialty-badge"><i class="bi bi-calendar2-plus"></i> New visit</span>
+      </div>
+      <div class="panel-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-soft-danger" role="alert">
+              <ul class="mb-0 ps-3">
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="{{ form.patient.id_for_label }}">Patient *</label>
+              <select
+                name="{{ form.patient.html_name }}"
+                id="{{ form.patient.id_for_label }}"
+                class="form-select{% if form.patient.errors %} is-invalid{% endif %}"
+                required
+              >
+                <option value="">Select patient</option>
+                {% for value, label in form.fields.patient.choices %}
+                  {% if value %}
+                    <option value="{{ value }}" {% if form.patient.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+              {% for error in form.patient.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div>
+              <label class="form-label" for="{{ form.doctor.id_for_label }}">Doctor *</label>
+              <select
+                name="{{ form.doctor.html_name }}"
+                id="{{ form.doctor.id_for_label }}"
+                class="form-select{% if form.doctor.errors %} is-invalid{% endif %}"
+                required
+              >
+                <option value="">Select doctor</option>
+                {% for value, label in form.fields.doctor.choices %}
+                  {% if value %}
+                    <option value="{{ value }}" {% if form.doctor.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+              {% for error in form.doctor.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div>
+              <label class="form-label" for="{{ form.appointment_date.id_for_label }}">Date *</label>
+              <input
+                type="date"
+                name="{{ form.appointment_date.html_name }}"
+                id="{{ form.appointment_date.id_for_label }}"
+                class="form-control{% if form.appointment_date.errors %} is-invalid{% endif %}"
+                value="{{ form.appointment_date.value|date:'Y-m-d' }}"
+                required
+              />
+              {% for error in form.appointment_date.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div>
+              <label class="form-label" for="{{ form.appointment_time.id_for_label }}">Time *</label>
+              <input
+                type="time"
+                name="{{ form.appointment_time.html_name }}"
+                id="{{ form.appointment_time.id_for_label }}"
+                class="form-control{% if form.appointment_time.errors %} is-invalid{% endif %}"
+                value="{{ form.appointment_time.value|time:'H:i' }}"
+                step="900"
+                required
+              />
+              {% for error in form.appointment_time.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              <p class="field-hint">Times are booked in 15-minute intervals.</p>
+            </div>
+
+            <div class="form-span-2">
+              <label class="form-label" for="{{ form.reason.id_for_label }}">Visit reason</label>
+              <textarea
+                name="{{ form.reason.html_name }}"
+                id="{{ form.reason.id_for_label }}"
+                class="form-control{% if form.reason.errors %} is-invalid{% endif %}"
+                rows="3"
+                placeholder="Briefly describe the purpose of the visit"
+              >{{ form.reason.value|default:'' }}</textarea>
+              {% for error in form.reason.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="form-span-2">
+              <label class="form-label" for="{{ form.status.id_for_label }}">Status *</label>
+              <select
+                name="{{ form.status.html_name }}"
+                id="{{ form.status.id_for_label }}"
+                class="form-select{% if form.status.errors %} is-invalid{% endif %}"
+                required
+              >
+                {% for value, label in form.fields.status.choices %}
+                  <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              {% for error in form.status.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a class="btn btn-ghost" href="{% url 'appointments:appointment_list' %}">Cancel</a>
+            <button type="submit" class="btn btn-brand">
+              <i class="bi bi-calendar2-check"></i> Schedule appointment
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-xl-4">
+    <aside class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Scheduling notes</h2>
+          <p>Avoid visit conflicts.</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <ul class="info-list">
+          <li>
+            <span class="info-icon"><i class="bi bi-person-check"></i></span>
+            <span>
+              <strong>Choose an available doctor</strong>
+              <small>Only doctors marked available appear in the doctor list.</small>
+            </span>
+          </li>
+          <li>
+            <span class="info-icon"><i class="bi bi-clock-history"></i></span>
+            <span>
+              <strong>Avoid double booking</strong>
+              <small>The system blocks a doctor from having two active visits at the same time.</small>
+            </span>
+          </li>
+          <li>
+            <span class="info-icon"><i class="bi bi-journal-check"></i></span>
+            <span>
+              <strong>Add a useful reason</strong>
+              <small>A short visit reason helps staff prepare for the appointment.</small>
+            </span>
+          </li>
+        </ul>
+        <div class="detail-note mt-3">
+          <i class="bi bi-info-circle"></i>
+          <span>Scheduled and confirmed appointments count as active bookings.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

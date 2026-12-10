@@ -1,0 +1,152 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow"><span class="dot"></span> Visit scheduling</span>
+    <h1>Appointment activity</h1>
+    <p>
+      {{ appointments|length }} appointment{{ appointments|length|pluralize }} in the
+      register. Active visits are listed before completed and cancelled records.
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-brand" href="{% url 'appointments:schedule_appointment' %}">
+      <i class="bi bi-calendar2-plus"></i> Schedule appointment
+    </a>
+  </div>
+</section>
+
+<div class="row g-3 g-xl-4 mb-1">
+  <div class="col-md-4">
+    <article class="stat-card">
+      <span class="stat-icon"><i class="bi bi-calendar2-week"></i></span>
+      <p class="stat-label">All appointments</p>
+      <p class="stat-value">{{ appointments|length }}</p>
+      <div class="stat-meta"><i class="bi bi-journal-text"></i> Complete visit register</div>
+    </article>
+  </div>
+  <div class="col-md-4">
+    <article class="stat-card">
+      <span class="stat-icon"><i class="bi bi-hourglass-split"></i></span>
+      <p class="stat-label">Active</p>
+      <p class="stat-value">{{ active_count }}</p>
+      <div class="stat-meta"><i class="bi bi-calendar2-check"></i> Scheduled or confirmed</div>
+    </article>
+  </div>
+  <div class="col-md-4">
+    <article class="stat-card">
+      <span class="stat-icon"><i class="bi bi-archive"></i></span>
+      <p class="stat-label">Closed</p>
+      <p class="stat-value">{{ inactive_count }}</p>
+      <div class="stat-meta"><i class="bi bi-check2-circle"></i> Completed or cancelled</div>
+    </article>
+  </div>
+</div>
+
+<section class="panel mt-3">
+  <div class="panel-head">
+    <div>
+      <h2>Visit register</h2>
+      <p>Patient, doctor, schedule and current status.</p>
+    </div>
+    <span class="specialty-badge"><i class="bi bi-calendar2-week"></i> {{ appointments|length }} total</span>
+  </div>
+
+  {% if appointments %}
+    <div class="table-responsive data-table-responsive">
+      <table class="table data-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Patient</th>
+            <th scope="col">Doctor</th>
+            <th scope="col">Date &amp; time</th>
+            <th scope="col">Reason</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appointment in appointments %}
+            <tr>
+              <td class="identity-cell">
+                <div class="identity">
+                  <span class="avatar">
+                    {{ appointment.patient.first_name|slice:":1"|upper }}{{ appointment.patient.last_name|slice:":1"|upper }}
+                  </span>
+                  <div class="identity-copy">
+                    <strong>{{ appointment.patient.first_name }} {{ appointment.patient.last_name }}</strong>
+                    <small>{{ appointment.patient.phone|default:"No phone on record" }}</small>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Doctor">
+                {% if appointment.doctor %}
+                  <strong class="d-block">Dr. {{ appointment.doctor.first_name }} {{ appointment.doctor.last_name }}</strong>
+                  <span class="text-muted-soft">{{ appointment.doctor.get_specialty_display }}</span>
+                {% else %}
+                  <span class="text-muted-soft">Not assigned</span>
+                {% endif %}
+              </td>
+              <td data-label="Date & time">
+                <strong class="d-block">{{ appointment.appointment_date|date:"M j, Y" }}</strong>
+                <span class="text-muted-soft">{{ appointment.appointment_time|time:"g:i A" }}</span>
+              </td>
+              <td data-label="Reason">
+                {% if appointment.reason %}
+                  <span title="{{ appointment.reason }}">{{ appointment.reason|truncatechars:42 }}</span>
+                {% else %}
+                  <span class="text-muted-soft">Not provided</span>
+                {% endif %}
+              </td>
+              <td data-label="Status">
+                {% if appointment.status == 'Completed' %}
+                  <span class="status-pill status-completed"><span class="dot"></span>{{ appointment.status }}</span>
+                {% elif appointment.status == 'Cancelled' %}
+                  <span class="status-pill status-cancelled"><span class="dot"></span>{{ appointment.status }}</span>
+                {% else %}
+                  <span class="status-pill status-scheduled"><span class="dot"></span>{{ appointment.status }}</span>
+                {% endif %}
+              </td>
+              <td class="actions-cell">
+                <div class="table-actions">
+                  <a
+                    class="btn btn-soft btn-sm"
+                    href="{% url 'appointments:edit_appointment' appointment.id %}"
+                  >
+                    <i class="bi bi-pencil-square"></i> Edit
+                  </a>
+                  {% if appointment.status == 'Completed' or appointment.status == 'Cancelled' %}
+                    <form
+                      method="post"
+                      action="{% url 'appointments:delete_appointment' appointment.id %}"
+                      onsubmit="return confirm('Delete this appointment record permanently?');"
+                    >
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger-soft btn-sm">
+                        <i class="bi bi-trash3"></i> Delete
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-state-icon"><i class="bi bi-calendar2-week"></i></span>
+      <h3>No appointments yet</h3>
+      <p>Schedule the first visit to begin tracking outpatient activity.</p>
+      <a class="btn btn-brand btn-sm" href="{% url 'appointments:schedule_appointment' %}">
+        <i class="bi bi-calendar2-plus"></i> Schedule an appointment
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

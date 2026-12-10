@@ -1,0 +1,117 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Doctors{% endblock %}
+{% block page_title %}Doctors{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow"><span class="dot"></span> Clinical team</span>
+    <h1>Doctor directory</h1>
+    <p>
+      {{ doctors|length }} doctor{{ doctors|length|pluralize }} on record. Review specialties,
+      contact details and current availability.
+    </p>
+  </div>
+  {% if can_add_doctor %}
+    <div class="page-actions">
+      <a class="btn btn-brand" href="{% url 'doctors:add_doctor' %}">
+        <i class="bi bi-person-plus"></i> Add doctor
+      </a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Clinical professionals</h2>
+      <p>Doctors available for outpatient scheduling.</p>
+    </div>
+    <span class="specialty-badge"><i class="bi bi-person-badge"></i> {{ doctors|length }} total</span>
+  </div>
+
+  {% if doctors %}
+    <div class="table-responsive data-table-responsive">
+      <table class="table data-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Doctor</th>
+            <th scope="col">Specialty</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Email</th>
+            <th scope="col">Availability</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doctor in doctors %}
+            <tr>
+              <td class="identity-cell">
+                <div class="identity">
+                  <span class="avatar">
+                    {{ doctor.first_name|slice:":1"|upper }}{{ doctor.last_name|slice:":1"|upper }}
+                  </span>
+                  <div class="identity-copy">
+                    <strong>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</strong>
+                    <small>Outpatient clinical team</small>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Specialty">
+                <span class="specialty-badge">{{ doctor.get_specialty_display }}</span>
+              </td>
+              <td data-label="Phone">
+                {% if doctor.phone %}
+                  <a class="text-brand" href="tel:{{ doctor.phone }}">{{ doctor.phone }}</a>
+                {% else %}
+                  <span class="text-muted-soft">Not provided</span>
+                {% endif %}
+              </td>
+              <td data-label="Email">
+                {% if doctor.email %}
+                  <a class="text-brand" href="mailto:{{ doctor.email }}">{{ doctor.email }}</a>
+                {% else %}
+                  <span class="text-muted-soft">Not provided</span>
+                {% endif %}
+              </td>
+              <td data-label="Availability">
+                {% if doctor.available %}
+                  <span class="status-pill status-available"><span class="dot"></span>Available</span>
+                {% else %}
+                  <span class="status-pill status-unavailable"><span class="dot"></span>Unavailable</span>
+                {% endif %}
+              </td>
+              <td class="actions-cell">
+                <div class="table-actions">
+                  {% if can_edit_doctor %}
+                    <a
+                      href="{% url 'doctors:edit_doctor' doctor.id %}"
+                      class="btn btn-soft btn-sm"
+                    >
+                      <i class="bi bi-pencil-square"></i> Edit
+                    </a>
+                  {% else %}
+                    <span class="text-muted-soft">View only</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-state-icon"><i class="bi bi-person-badge"></i></span>
+      <h3>No doctors on record</h3>
+      <p>Add a doctor to make them available for outpatient scheduling.</p>
+      {% if can_add_doctor %}
+        <a class="btn btn-brand btn-sm" href="{% url 'doctors:add_doctor' %}">
+          <i class="bi bi-person-plus"></i> Add the first doctor
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

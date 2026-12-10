@@ -1,0 +1,105 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Patients{% endblock %}
+{% block page_title %}Patients{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow"><span class="dot"></span> Patient management</span>
+    <h1>Patient directory</h1>
+    <p>
+      {{ patients|length }} registered patient{{ patients|length|pluralize }}. Review core
+      details and keep records current for the outpatient team.
+    </p>
+  </div>
+  {% if can_manage_patients %}
+    <div class="page-actions">
+      <a class="btn btn-brand" href="{% url 'patients:register_patient' %}">
+        <i class="bi bi-person-plus"></i> Register patient
+      </a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Registered patients</h2>
+      <p>Names, contact details and demographic information.</p>
+    </div>
+    <span class="specialty-badge"><i class="bi bi-people"></i> {{ patients|length }} total</span>
+  </div>
+
+  {% if patients %}
+    <div class="table-responsive data-table-responsive">
+      <table class="table data-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Patient</th>
+            <th scope="col">Date of birth</th>
+            <th scope="col">Gender</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Address</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for patient in patients %}
+            <tr>
+              <td class="identity-cell">
+                <div class="identity">
+                  <span class="avatar">
+                    {{ patient.first_name|slice:":1"|upper }}{{ patient.last_name|slice:":1"|upper }}
+                  </span>
+                  <div class="identity-copy">
+                    <strong>{{ patient.first_name }} {{ patient.last_name }}</strong>
+                    <small>Registered {{ patient.registration_date|date:"M j, Y" }}</small>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Date of birth">{{ patient.date_of_birth|date:"M j, Y" }}</td>
+              <td data-label="Gender">{{ patient.gender }}</td>
+              <td data-label="Phone">
+                {% if patient.phone %}
+                  <a class="text-brand" href="tel:{{ patient.phone }}">{{ patient.phone }}</a>
+                {% else %}
+                  <span class="text-muted-soft">Not provided</span>
+                {% endif %}
+              </td>
+              <td data-label="Address">
+                <span title="{{ patient.address }}">{{ patient.address|truncatechars:46 }}</span>
+              </td>
+              <td class="actions-cell">
+                <div class="table-actions">
+                  {% if can_manage_patients %}
+                    <a
+                      href="{% url 'patients:register_patient' %}?edit={{ patient.id }}"
+                      class="btn btn-soft btn-sm"
+                    >
+                      <i class="bi bi-pencil-square"></i> Edit
+                    </a>
+                  {% else %}
+                    <span class="text-muted-soft">View only</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-state-icon"><i class="bi bi-person-vcard"></i></span>
+      <h3>No patients registered yet</h3>
+      <p>Patient records will appear here once the first patient is registered.</p>
+      {% if can_manage_patients %}
+        <a class="btn btn-brand btn-sm" href="{% url 'patients:register_patient' %}">
+          <i class="bi bi-person-plus"></i> Register the first patient
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
